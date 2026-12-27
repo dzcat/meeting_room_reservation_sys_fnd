@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { bookingApi } from '../api'
 import { isAdmin } from '../utils/auth'
+import { bookingStatus } from '../utils/bookingStatus'
 
 const router = useRouter()
 const list = ref([])
@@ -11,14 +12,6 @@ const total = ref(0)
 const page = ref(1)
 const size = ref(10)
 const loading = ref(false)
-
-const statusMap = {
-  0: { text: '待审核', type: 'warning' },
-  1: { text: '审核通过', type: 'success' },
-  2: { text: '审核驳回', type: 'danger' },
-  3: { text: '已取消', type: 'info' },
-  4: { text: '已完成', type: 'info' },
-}
 
 async function load() {
   loading.value = true
@@ -91,7 +84,7 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="状态" width="100">
         <template #default="{ row }">
-          <el-tag :type="statusMap[row.status]?.type || 'info'">{{ statusMap[row.status]?.text || row.status }}</el-tag>
+          <el-tag :type="bookingStatus(row.status).type">{{ bookingStatus(row.status).text }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column prop="auditMsg" label="审核意见" min-width="140">
