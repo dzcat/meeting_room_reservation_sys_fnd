@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { noticeApi } from '../../api'
+import { noticeStatus } from '../../utils/status'
 
 const list = ref([])
 const total = ref(0)
@@ -154,8 +155,7 @@ onMounted(load)
       <el-table-column prop="publishTime" label="发布时间" width="170" />
       <el-table-column label="状态" width="90">
         <template #default="{ row }">
-          <el-tag v-if="row.status === 1" type="success">已发布</el-tag>
-          <el-tag v-else type="info">已下架</el-tag>
+          <el-tag :type="noticeStatus(row.status).type">{{ noticeStatus(row.status).text }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column prop="updateTime" label="更新时间" width="170" />

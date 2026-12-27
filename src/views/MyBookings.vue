@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { bookingApi } from '../api'
 import { isAdmin } from '../utils/auth'
-import { bookingStatus } from '../utils/bookingStatus'
+import { bookingStatus } from '../utils/status'
 
 const router = useRouter()
 const list = ref([])

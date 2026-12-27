@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { bookingApi, roomApi } from '../api'
+import { roomStatus } from '../utils/status'
 
 const list = ref([])
 const total = ref(0)
@@ -139,8 +140,7 @@ onMounted(load)
       </el-table-column>
       <el-table-column label="状态" width="90">
         <template #default="{ row }">
-          <el-tag v-if="row.status === 1" type="success">启用</el-tag>
-          <el-tag v-else type="info">停用</el-tag>
+          <el-tag :type="roomStatus(row.status).type">{{ roomStatus(row.status).text }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column prop="remark" label="备注" min-width="120">

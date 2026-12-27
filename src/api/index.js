@@ -17,6 +17,7 @@ export const roomApi = {
 export const bookingApi = {
   submit: (data) => request.post('/booking', data),
   my: (params) => request.get('/booking/my', { params }),
+  schedule: (params) => request.get('/booking/schedule', { params }),
   cancel: (id) => request.post(`/booking/${id}/cancel`),
   audit: (id, data) => request.post(`/admin/booking/${id}/audit`, data),
 }
