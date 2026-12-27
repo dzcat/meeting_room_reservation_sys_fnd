@@ -3,6 +3,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { bookingApi, roomApi } from '../api'
 import { roomStatus } from '../utils/status'
+import BookingTimeline from '../components/BookingTimeline.vue'
 
 const list = ref([])
 const total = ref(0)
@@ -31,6 +32,7 @@ const bookingRules = {
   startTime: [{ required: true, message: '请选择开始时间', trigger: 'change' }],
   endTime: [{ required: true, message: '请选择结束时间', trigger: 'change' }],
 }
+const timelineRef = ref(null)
 
 async function load() {
   loading.value = true
@@ -102,6 +104,7 @@ async function submitBooking() {
     await bookingApi.submit(data)
     ElMessage.success('预定申请已提交，等待管理员审核')
     dialogVisible.value = false
+    timelineRef.value?.refresh()
   } catch (e) {
     // 冲突、时间不合法等错误由拦截器统一提示
   } finally {
@@ -113,9 +116,12 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="panel">
-    <h2 class="page-title">会议室预定</h2>
-    <div class="toolbar">
+  <div class="rooms-page">
+    <BookingTimeline ref="timelineRef" />
+
+    <div class="panel">
+      <h2 class="page-title">会议室预定</h2>
+      <div class="toolbar">
       <el-input v-model="query.roomName" placeholder="会议室名称（精确）" clearable style="width: 180px" @keyup.enter="handleSearch" />
       <el-input v-model="query.location" placeholder="位置（精确）" clearable style="width: 160px" @keyup.enter="handleSearch" />
       <el-input v-model="query.equipment" placeholder="设备，逗号分隔，如 投影仪,麦克风" clearable style="width: 260px" @keyup.enter="handleSearch" />
@@ -205,6 +211,15 @@ onMounted(load)
         <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="submitting" @click="submitBooking">提交申请</el-button>
       </template>
-    </el-dialog>
+      </el-dialog>
+    </div>
   </div>
 </template>
+
+<style scoped>
+.rooms-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+</style>
