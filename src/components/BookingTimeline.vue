@@ -12,8 +12,10 @@ const selectedDate = ref(formatDate(new Date()))
 const weekRangeText = ref('')
 const statusList = [0, 1, 4]
 const weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+const DAY_MS = 24 * 60 * 60 * 1000
 
 let chart = null
+let weekSpanMs = 0
 
 function pad(value) {
   return String(value).padStart(2, '0')
@@ -21,6 +23,32 @@ function pad(value) {
 
 function formatDate(date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+function currentVisibleSpanMs() {
+  let start = 0
+  let end = 100
+  if (chart) {
+    const option = chart.getOption()
+    const dz = option && option.dataZoom && option.dataZoom[0]
+    if (dz) {
+      if (typeof dz.start === 'number') start = dz.start
+      if (typeof dz.end === 'number') end = dz.end
+    }
+  }
+  return (weekSpanMs * Math.max(0, end - start)) / 100
+}
+
+// 时间轴标签随缩放级别变化：整周显示日期，放大后带上时分，继续放大只显示时分
+function formatAxisValue(value) {
+  const d = new Date(value)
+  const mmdd = `${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+  const hhmm = `${pad(d.getHours())}:${pad(d.getMinutes())}`
+  const span = currentVisibleSpanMs()
+  if (span > 6 * DAY_MS) return mmdd
+  if (span > 12 * 60 * 60 * 1000) return `${mmdd} ${hhmm}`
+  if (span > 5 * 60 * 1000) return hhmm
+  return `${hhmm}:${pad(d.getSeconds())}`
 }
 
 function parseDateTime(text) {
@@ -95,6 +123,8 @@ function renderChart(monday, nextMonday) {
       booking: b,
     }))
 
+  weekSpanMs = nextMonday.getTime() - monday.getTime()
+
   chart.setOption({
     grid: { left: 20, right: 24, top: 16, bottom: 64, containLabel: true },
     tooltip: {
@@ -121,10 +151,7 @@ function renderChart(monday, nextMonday) {
       // 截止到周日最后一毫秒，避免横轴末尾多显示下周一的刻度
       max: nextMonday.getTime() - 1,
       axisLabel: {
-        formatter: (value) => {
-          const d = new Date(value)
-          return `${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-        },
+        formatter: formatAxisValue,
         hideOverlap: true,
       },
       splitLine: { show: true, lineStyle: { color: '#ebeef5' } },
